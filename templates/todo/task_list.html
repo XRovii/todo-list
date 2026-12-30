@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <a href="{% url 'todo:task-create' %}" class="btn btn-primary float-right">Add task</a>
+  <h1 class="mb-4">TODO list</h1>
+  {% for task in task_list %}
+    <div class="border-bottom py-3">
+      <form action="{% url 'todo:task-toggle' task.pk %}" method="post" class="float-right">
+        {% csrf_token %}
+        {% if task.is_done %}
+          <button type="submit" class="btn btn-secondary">Undo</button>
+        {% else %}
+          <button type="submit" class="btn btn-success">Complete</button>
+        {% endif %}
+      </form>
+      <p class="font-weight-bold">
+        {{ task.content }}
+        {% if task.is_done %}
+          <span class="text-success">Done</span>
+        {% else %}
+          <span class="text-danger">Not done</span>
+        {% endif %}
+      </p>
+      <p class="small">
+        Created: {{ task.created_at }}
+        {% if task.deadline %}
+          <span class="text-danger">Deadline: {{ task.deadline }}</span>
+        {% endif %}
+      </p>
+      <span class="text-muted">
+        Tags: {% for tag in task.tags.all %}{{ tag.name }} {% empty %}no tags {% endfor %}
+      </span>
+      <a href="{% url 'todo:task-update' task.pk %}">Update</a>
+      <a href="{% url 'todo:task-delete' task.pk %}">Delete</a>
+    </div>
+  {% empty %}
+    <p>There are no tasks yet.</p>
+  {% endfor %}
+{% endblock %}
